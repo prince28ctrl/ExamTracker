@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamTracker 2026-27</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <style>
+    :root {
+      --primary:   #6366f1;
+      --primary-d: #4f46e5;
+      --accent:    #8b5cf6;
+      --green:     #22c55e;
+      --amber:     #f59e0b;
+      --red:       #ef4444;
+      --bg:        #f1f5f9;
+      --card:      #ffffff;
+      --border:    #e2e8f0;
+      --text:      #1e293b;
+      --muted:     #64748b;
+      --radius:    14px;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    /* ─── AUTH ─── */
+    .auth-wrap {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4c1d95 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-wrap::before {
+      content:'';
+      position:absolute; inset:0;
+      background: radial-gradient(circle at 20% 80%, rgba(99,102,241,.3) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 20%, rgba(139,92,246,.3) 0%, transparent 50%);
+    }
+    .auth-blob {
+      position:absolute;
+      border-radius:50%;
+      filter:blur(60px);
+      opacity:0.15;
+    }
+    .auth-blob-1 { width:300px;height:300px;background:#6366f1;top:-80px;left:-80px; }
+    .auth-blob-2 { width:250px;height:250px;background:#8b5cf6;bottom:-60px;right:-60px; }
+
+    .auth-card {
+      position:relative;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 24px;
+      padding: 44px 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+    }
+    .auth-logo {
+      text-align:center;
+      margin-bottom: 32px;
+    }
+    .auth-logo .logo-icon {
+      width:64px;height:64px;
+      background: linear-gradient(135deg,#6366f1,#8b5cf6);
+      border-radius:18px;
+      display:inline-flex;align-items:center;justify-content:center;
+      font-size:30px;
+      margin-bottom:14px;
+      box-shadow:0 8px 32px rgba(99,102,241,0.5);
+    }
+    .auth-logo h1 {
+      font-size:24px;font-weight:800;color:#fff;
+      letter-spacing:-0.5px;
+    }
+    .auth-logo p { color:rgba(255,255,255,0.55);font-size:13px;margin-top:4px; }
+
+    .auth-label {
+      display:block;
+      color:rgba(255,255,255,0.7);
+      font-size:12px;font-weight:600;
+      text-transform:uppercase;letter-spacing:0.8px;
+      margin-bottom:8px;
+    }
+    .auth-input {
+      width:100%;
+      padding:13px 16px;
+      background:rgba(255,255,255,0.08);
+      border:1.5px solid rgba(255,255,255,0.15);
+      border-radius:10px;
+      color:#fff;
+      font-size:14px;
+      font-family:'Inter',sans-serif;
+      transition:all .25s;
+      margin-bottom:4px;
+    }
+    .auth-input::placeholder { color:rgba(255,255,255,0.3); }
+    .auth-input:focus { outline:none; border-color:#6366f1; background:rgba(99,102,241,0.15); }
+    .auth-input.error { border-color:#ef4444; background:rgba(239,68,68,0.1); }
+    .auth-field { margin-bottom:18px; }
+    .auth-err { color:#fca5a5;font-size:12px;margin-top:5px; }
+
+    .auth-btn {
+      width:100%;padding:14px;
+      background:linear-gradient(135deg,#6366f1,#8b5cf6);
+      color:#fff;border:none;border-radius:10px;
+      font-size:15px;font-weight:700;
+      cursor:pointer;transition:all .25s;
+      margin-top:6px;
+      box-shadow:0 4px 20px rgba(99,102,241,0.4);
+    }
+    .auth-btn:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(99,102,241,0.5); }
+
+    .auth-link-row { text-align:center;margin-top:20px;color:rgba(255,255,255,0.5);font-size:13px; }
+    .auth-link { color:#a5b4fc;cursor:pointer;font-weight:600; }
+    .auth-link:hover { color:#fff; }
+
+    /* ─── MAIN SHELL ─── */
+    .shell { display:flex;flex-direction:column;min-height:100vh; }
+
+    .topbar {
+      background:linear-gradient(135deg,#1e1b4b 0%,#312e81 60%,#4c1d95 100%);
+      padding:0 32px;
+      height:68px;
+      display:flex;align-items:center;justify-content:space-between;
+      box-shadow:0 2px 20px rgba(0,0,0,0.25);
+      position:sticky;top:0;z-index:100;
+    }
+    .topbar-brand {
+      display:flex;align-items:center;gap:12px;
+    }
+    .topbar-brand .brand-icon {
+      width:40px;height:40px;
+      background:linear-gradient(135deg,#6366f1,#8b5cf6);
+      border-radius:12px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:20px;
+      box-shadow:0 4px 14px rgba(99,102,241,0.5);
+    }
+    .topbar-brand h1 {
+      font-size:20px;font-weight:800;color:#fff;letter-spacing:-0.4px;
+    }
+    .topbar-brand span { color:#a5b4fc;font-size:12px;font-weight:500; }
+
+    .topbar-right { display:flex;align-items:center;gap:12px; }
+    .user-chip {
+      background:rgba(255,255,255,0.12);
+      border:1px solid rgba(255,255,255,0.2);
+      border-radius:30px;
+      padding:7px 16px;
+      color:#fff;font-size:13px;font-weight:600;
+      display:flex;align-items:center;gap:8px;
+    }
+    .user-avatar {
+      width:28px;height:28px;
+      background:linear-gradient(135deg,#6366f1,#8b5cf6);
+      border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      font-size:12px;font-weight:700;color:#fff;
+    }
+    .tb-btn {
+      padding:8px 16px;border:none;border-radius:8px;
+      cursor:pointer;font-size:13px;font-weight:600;
+      transition:all .2s;display:flex;align-items:center;gap:6px;
+    }
+    .tb-btn-ghost {
+      background:rgba(255,255,255,0.1);color:#fff;
+    }
+    .tb-btn-ghost:hover { background:rgba(255,255,255,0.2); }
+    .tb-btn-danger { background:rgba(239,68,68,0.2);color:#fca5a5; }
+    .tb-btn-danger:hover { background:rgba(239,68,68,0.35); }
+
+    /* ─── NAV TABS ─── */
+    .nav-tabs {
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      padding:0 32px;
+      display:flex;gap:4px;
+    }
+    .nav-tab {
+      padding:16px 20px;
+      background:none;border:none;
+      font-size:14px;font-weight:600;
+      color:var(--muted);cursor:pointer;
+      border-bottom:3px solid transparent;
+      transition:all .2s;
+      display:flex;align-items:center;gap:8px;
+      white-space:nowrap;
+    }
+    .nav-tab .tab-icon { font-size:16px; }
+    .nav-tab:hover { color:var(--primary); }
+    .nav-tab.active {
+      color:var(--primary);
+      border-bottom-color:var(--primary);
+    }
+
+    /* ─── CONTENT ─── */
+    .content { padding:32px;flex:1; }
+
+    .section-title {
+      font-size:22px;font-weight:800;color:var(--text);
+      margin-bottom:6px;display:flex;align-items:center;gap:10px;
+    }
+    .section-sub {
+      color:var(--muted);font-size:14px;margin-bottom:28px;
+    }
+
+    /* ─── EXAM PILLS ─── */
+    .exam-pills { display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px; }
+    .exam-pill {
+      padding:10px 22px;
+      border:2px solid var(--border);
+      background:#fff;
+      border-radius:30px;
+      cursor:pointer;font-weight:700;font-size:13px;
+      transition:all .25s;
+      color:var(--muted);
+      display:flex;align-items:center;gap:7px;
+    }
+    .exam-pill.active {
+      background:var(--primary);
+      border-color:var(--primary);
+      color:#fff;
+      box-shadow:0 4px 14px rgba(99,102,241,0.35);
+    }
+    .exam-pill:not(.active):hover {
+      border-color:var(--primary);
+      color:var(--primary);
+    }
+
+    /* ─── STAT CARDS ─── */
+    .stats-row { display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-bottom:28px; }
+    .stat-card {
+      border-radius:var(--radius);
+      padding:22px 24px;
+      display:flex;align-items:center;gap:18px;
+      position:relative;overflow:hidden;
+    }
+    .stat-card::after {
+      content:'';position:absolute;right:-20px;top:-20px;
+      width:100px;height:100px;border-radius:50%;
+      background:rgba(255,255,255,0.1);
+    }
+    .stat-icon {
+      width:52px;height:52px;border-radius:14px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:24px;flex-shrink:0;
+      background:rgba(255,255,255,0.2);
+    }
+    .stat-info h4 { color:rgba(255,255,255,0.8);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px; }
+    .stat-info .num { color:#fff;font-size:32px;font-weight:800;line-height:1.1; }
+    .stat-card.indigo { background:linear-gradient(135deg,#6366f1,#818cf8); }
+    .stat-card.green  { background:linear-gradient(135deg,#22c55e,#4ade80); }
+    .stat-card.amber  { background:linear-gradient(135deg,#f59e0b,#fbbf24); }
+    .stat-card.purple { background:linear-gradient(135deg,#8b5cf6,#a78bfa); }
+
+    /* ─── CHART ─── */
+    .chart-wrap {
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:24px;
+      margin-bottom:28px;
+      box-shadow:0 1px 4px rgba(0,0,0,0.04);
+    }
+    .chart-wrap h3 {
+      font-size:16px;font-weight:700;color:var(--text);
+      margin-bottom:20px;display:flex;align-items:center;gap:8px;
+    }
+    .chart-inner { position:relative;height:300px; }
+
+    /* ─── PROGRESS CARDS ─── */
+    .prog-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:28px; }
+    .prog-card {
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:20px 22px;
+      box-shadow:0 1px 4px rgba(0,0,0,0.04);
+      transition:transform .2s,box-shadow .2s;
+    }
+    .prog-card:hover { transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.09); }
+    .prog-card-header {
+      display:flex;align-items:center;gap:12px;margin-bottom:14px;
+    }
+    .prog-subject-icon {
+      width:42px;height:42px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:20px;flex-shrink:0;
+    }
+    .prog-card h4 { font-size:14px;font-weight:700;color:var(--text); }
+    .prog-card .subtitle { font-size:12px;color:var(--muted);margin-top:1px; }
+    .tribar {
+      width:100%;height:10px;
+      background:var(--border);
+      border-radius:99px;overflow:hidden;
+      display:flex;margin-bottom:10px;
+    }
+    .tribar-green  { background:#22c55e;height:100%;transition:width .6s; }
+    .tribar-amber  { background:#f59e0b;height:100%;transition:width .6s; }
+    .prog-labels { display:flex;gap:12px;flex-wrap:wrap; }
+    .prog-label { font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px; }
+
+    /* ─── SUBJECT CARDS (Assign + Track) ─── */
+    .subject-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-bottom:28px; }
+    .subject-card {
+      background:#fff;
+      border:1.5px solid var(--border);
+      border-radius:var(--radius);
+      overflow:hidden;
+      box-shadow:0 1px 4px rgba(0,0,0,0.04);
+      transition:box-shadow .2s,border-color .2s;
+    }
+    .subject-card:hover { border-color:var(--primary);box-shadow:0 6px 24px rgba(99,102,241,0.1); }
+    .subject-card-head {
+      padding:16px 20px;
+      display:flex;align-items:center;gap:12px;
+      border-bottom:1px solid var(--border);
+    }
+    .subj-icon {
+      width:42px;height:42px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:20px;flex-shrink:0;
+    }
+    .subject-card-head h3 { font-size:15px;font-weight:700;color:var(--text); }
+    .subject-card-head .chapter-count {
+      margin-left:auto;
+      background:var(--bg);
+      border-radius:20px;padding:4px 10px;
+      font-size:11px;font-weight:700;color:var(--muted);
+    }
+    .chapter-list { padding:12px;max-height:380px;overflow-y:auto; }
+    .chapter-row {
+      display:flex;align-items:center;gap:10px;
+      padding:10px 12px;border-radius:8px;
+      margin-bottom:6px;
+      background:var(--bg);
+      transition:background .15s;
+    }
+    .chapter-row:last-child { margin-bottom:0; }
+    .chapter-row:hover { background:#ede9fe; }
+
+    /* assign tab: checkbox */
+    .ch-check {
+      width:18px;height:18px;
+      border-radius:5px;cursor:pointer;
+      accent-color:var(--primary);flex-shrink:0;
+    }
+    .ch-name { flex:1;font-size:13px;font-weight:500;color:var(--text);line-height:1.4; }
+
+    /* track tab: status select */
+    .status-sel {
+      padding:5px 10px;
+      border-radius:20px;
+      border:none;
+      font-size:11px;font-weight:700;
+      cursor:pointer;outline:none;
+      transition:all .2s;
+      flex-shrink:0;
+      min-width:140px;
+      font-family:'Inter',sans-serif;
+    }
+    .status-sel.s-not_done  { background:#f1f5f9;color:#64748b; }
+    .status-sel.s-partial   { background:#fef3c7;color:#b45309; }
+    .status-sel.s-completed { background:#dcfce7;color:#15803d; }
+
+    /* save btn row */
+    .save-row { display:flex;justify-content:flex-end;margin-top:8px; }
+    .save-btn {
+      padding:12px 28px;
+      background:linear-gradient(135deg,#22c55e,#16a34a);
+      color:#fff;border:none;border-radius:10px;
+      font-size:14px;font-weight:700;cursor:pointer;
+      transition:all .25s;display:flex;align-items:center;gap:8px;
+      box-shadow:0 4px 14px rgba(34,197,94,0.35);
+    }
+    .save-btn:hover { transform:translateY(-2px);box-shadow:0 8px 24px rgba(34,197,94,0.4); }
+
+    /* empty state */
+    .empty-box {
+      padding:32px;text-align:center;
+      color:var(--muted);font-size:14px;
+    }
+    .empty-box .empty-icon { font-size:40px;margin-bottom:12px; }
+    .empty-box strong { display:block;color:var(--text);font-size:15px;margin-bottom:6px; }
+
+    /* ─── MODAL ─── */
+    .overlay {
+      display:none;position:fixed;inset:0;
+      background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);
+      z-index:999;align-items:center;justify-content:center;
+    }
+    .overlay.show { display:flex; }
+    .modal-box {
+      background:#fff;border-radius:20px;
+      padding:32px;width:90%;max-width:460px;
+      box-shadow:0 32px 80px rgba(0,0,0,0.3);
+      animation:popIn .25s ease;
+    }
+    @keyframes popIn { from{transform:scale(.9);opacity:0;} to{transform:scale(1);opacity:1;} }
+    .modal-head {
+      display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:24px;
+      padding-bottom:16px;border-bottom:1px solid var(--border);
+    }
+    .modal-head h3 { font-size:18px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px; }
+    .modal-close {
+      background:var(--bg);border:none;width:32px;height:32px;
+      border-radius:8px;cursor:pointer;font-size:18px;color:var(--muted);
+      display:flex;align-items:center;justify-content:center;
+    }
+    .modal-close:hover { background:var(--border); }
+    .modal-label { display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px; }
+    .modal-input {
+      width:100%;padding:11px 14px;
+      border:2px solid var(--border);border-radius:9px;
+      font-size:14px;font-family:'Inter',sans-serif;
+      transition:border-color .2s;
+    }
+    .modal-input:focus { outline:none;border-color:var(--primary); }
+    .modal-input[readonly] { background:var(--bg);color:var(--muted); }
+    .modal-field { margin-bottom:16px; }
+    .modal-foot { display:flex;gap:10px;justify-content:flex-end;margin-top:24px; }
+    .modal-btn {
+      padding:10px 22px;border:none;border-radius:9px;
+      font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;
+    }
+    .modal-btn-ghost { background:var(--bg);color:var(--muted); }
+    .modal-btn-ghost:hover { background:var(--border); }
+    .modal-btn-primary {
+      background:linear-gradient(135deg,#6366f1,#8b5cf6);
+      color:#fff;box-shadow:0 4px 14px rgba(99,102,241,0.3);
+    }
+    .modal-btn-primary:hover { transform:translateY(-1px); }
+
+    /* ─── TOAST ─── */
+    .toast {
+      position:fixed;top:80px;right:24px;
+      padding:14px 20px;border-radius:12px;
+      color:#fff;font-weight:700;font-size:14px;
+      z-index:1000;
+      display:flex;align-items:center;gap:10px;
+      animation:toastIn .3s ease;
+      box-shadow:0 8px 32px rgba(0,0,0,0.2);
+      max-width:320px;
+    }
+    @keyframes toastIn { from{transform:translateX(350px);opacity:0;} to{transform:translateX(0);opacity:1;} }
+    .toast.success { background:linear-gradient(135deg,#22c55e,#16a34a); }
+    .toast.error   { background:linear-gradient(135deg,#ef4444,#dc2626); }
+    .toast.info    { background:linear-gradient(135deg,#6366f1,#8b5cf6); }
+
+    /* divider in profile modal */
+    .modal-divider { border:none;border-top:1px solid var(--border);margin:20px 0; }
+
+    /* colour badges for icons */
+    .c1 { background:#ede9fe; } /* violet */
+    .c2 { background:#d1fae5; } /* green */
+    .c3 { background:#fef3c7; } /* amber */
+    .c4 { background:#fce7f3; } /* pink */
+    .c5 { background:#dbeafe; } /* blue */
+
+    @media(max-width:680px){
+      .topbar { padding:0 16px; }
+      .topbar-brand h1 { font-size:17px; }
+      .topbar-brand span { display:none; }
+      .content { padding:16px; }
+      .nav-tabs { padding:0 12px;overflow-x:auto; }
+      .stats-row { grid-template-columns:1fr 1fr; }
+      .stat-card .num { font-size:24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ───────────── AUTH ───────────── -->
+<div id="authWrap" class="auth-wrap">
+  <div class="auth-blob auth-blob-1"></div>
+  <div class="auth-blob auth-blob-2"></div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">📚</div>
+      <h1>ExamTracker</h1>
+      <p>2026 – 27 · NCERT Syllabus</p>
+    </div>
+
+    <!-- Login Form -->
+    <div id="formLogin">
+      <div class="auth-field">
+        <label class="auth-label">📧 Email</label>
+        <input id="lEmail" class="auth-input" type="email" placeholder="you@example.com" />
+        <div class="auth-err" id="lEmailErr"></div>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">🔒 Password</label>
+        <input id="lPass" class="auth-input" type="password" placeholder="Enter password" />
+        <div class="auth-err" id="lPassErr"></div>
+      </div>
+      <button class="auth-btn" onclick="doLogin()">Sign In →</button>
+      <div class="auth-link-row">
+        No account? <span class="auth-link" onclick="show('formRegister')">Create one</span>
+        &nbsp;·&nbsp;
+        <span class="auth-link" onclick="show('formForgot')">Forgot password?</span>
+      </div>
+    </div>
+
+    <!-- Register Form -->
+    <div id="formRegister" style="display:none">
+      <div class="auth-field">
+        <label class="auth-label">👤 Full Name</label>
+        <input id="rName" class="auth-input" type="text" placeholder="Your name" />
+        <div class="auth-err" id="rNameErr"></div>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">📧 Email</label>
+        <input id="rEmail" class="auth-input" type="email" placeholder="you@example.com" />
+        <div class="auth-err" id="rEmailErr"></div>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">🔒 Password</label>
+        <input id="rPass" class="auth-input" type="password" placeholder="Create password" />
+        <div class="auth-err" id="rPassErr"></div>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">🔒 Confirm Password</label>
+        <input id="rConf" class="auth-input" type="password" placeholder="Repeat password" />
+        <div class="auth-err" id="rConfErr"></div>
+      </div>
+      <button class="auth-btn" onclick="doRegister()">Create Account →</button>
+      <div class="auth-link-row">Have an account? <span class="auth-link" onclick="show('formLogin')">Sign in</span></div>
+    </div>
+
+    <!-- Forgot Form -->
+    <div id="formForgot" style="display:none">
+      <p style="color:rgba(255,255,255,0.65);font-size:13px;margin-bottom:20px;line-height:1.6;">
+        Enter your registered email. Your password will be displayed here (in a real app it would be emailed to you).
+      </p>
+      <div class="auth-field">
+        <label class="auth-label">📧 Email</label>
+        <input id="fEmail" class="auth-input" type="email" placeholder="you@example.com" />
+        <div class="auth-err" id="fEmailErr"></div>
+      </div>
+      <button class="auth-btn" onclick="doForgot()">Send Password →</button>
+      <div class="auth-link-row"><span class="auth-link" onclick="show('formLogin')">← Back to Sign In</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────── MAIN APP ───────────── -->
+<div id="appShell" class="shell" style="display:none">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon">📚</div>
+      <div>
+        <h1>ExamTracker</h1>
+        <span>2026 – 27 NCERT</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <span id="userName">—</span>
+      </div>
+      <button class="tb-btn tb-btn-ghost" onclick="openProfile()">⚙️ Profile</button>
+      <button class="tb-btn tb-btn-danger" onclick="doLogout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <!-- Nav tabs -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="gotoTab('tabAssign',this)">
+      <span class="tab-icon">🎯</span> Assign Chapters
+    </button>
+    <button class="nav-tab" onclick="gotoTab('tabOverview',this)">
+      <span class="tab-icon">📊</span> Overview
+    </button>
+    <button class="nav-tab" onclick="gotoTab('tabTrack',this)">
+      <span class="tab-icon">📖</span> Track Progress
+    </button>
+  </div>
+
+  <!-- ── TAB: Assign ── -->
+  <div id="tabAssign" class="content">
+    <div class="section-title">🎯 Assign Chapters to Exams</div>
+    <div class="section-sub">Check the chapters that will come in each exam. Students choose their own syllabus per exam.</div>
+    <div class="exam-pills">
+      <div class="exam-pill active" onclick="selAssignExam('PT1',this)">📝 PT1</div>
+      <div class="exam-pill" onclick="selAssignExam('PT2',this)">📝 PT2</div>
+      <div class="exam-pill" onclick="selAssignExam('HALF_YEARLY',this)">📋 Half-Yearly</div>
+      <div class="exam-pill" onclick="selAssignExam('FINAL',this)">🏆 Final</div>
+    </div>
+    <div class="subject-grid" id="assignGrid"></div>
+    <div class="save-row">
+      <button class="save-btn" onclick="saveAssignments()">💾 Save Assignments</button>
+    </div>
+  </div>
+
+  <!-- ── TAB: Overview ── -->
+  <div id="tabOverview" class="content" style="display:none">
+    <div class="section-title">📊 Progress Overview</div>
+    <div class="section-sub">Graphs and stats update automatically based on the exam you select.</div>
+    <div class="exam-pills">
+      <div class="exam-pill active" onclick="selViewExam('PT1',this)">📝 PT1</div>
+      <div class="exam-pill" onclick="selViewExam('PT2',this)">📝 PT2</div>
+      <div class="exam-pill" onclick="selViewExam('HALF_YEARLY',this)">📋 Half-Yearly</div>
+      <div class="exam-pill" onclick="selViewExam('FINAL',this)">🏆 Final</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card indigo">
+        <div class="stat-icon">📚</div>
+        <div class="stat-info"><h4>Total Chapters</h4><div class="num" id="sTot">0</div></div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info"><h4>Completed</h4><div class="num" id="sComp">0</div></div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-info"><h4>Partially Done</h4><div class="num" id="sPart">0</div></div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-info"><h4>Completion %</h4><div class="num" id="sRate">0%</div></div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <h3>📈 Chapter Status by Subject</h3>
+      <div class="chart-inner"><canvas id="mainChart"></canvas></div>
+    </div>
+
+    <div class="chart-wrap">
+      <h3>🍩 Overall Completion</h3>
+      <div style="max-width:320px;margin:0 auto;position:relative;height:280px;">
+        <canvas id="doughnutChart"></canvas>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-bottom:16px;font-size:17px;">📚 Subject-wise Breakdown</div>
+    <div class="prog-grid" id="progGrid"></div>
+  </div>
+
+  <!-- ── TAB: Track ── -->
+  <div id="tabTrack" class="content" style="display:none">
+    <div class="section-title">📖 Track Chapter Progress</div>
+    <div class="section-sub">Mark each chapter as Completed, Partially Done, or Not Done.</div>
+    <div class="exam-pills">
+      <div class="exam-pill active" onclick="selTrackExam('PT1',this)">📝 PT1</div>
+      <div class="exam-pill" onclick="selTrackExam('PT2',this)">📝 PT2</div>
+      <div class="exam-pill" onclick="selTrackExam('HALF_YEARLY',this)">📋 Half-Yearly</div>
+      <div class="exam-pill" onclick="selTrackExam('FINAL',this)">🏆 Final</div>
+    </div>
+    <div class="subject-grid" id="trackGrid"></div>
+  </div>
+</div>
+
+<!-- ── Profile Modal ── -->
+<div id="profileOverlay" class="overlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>👤 My Profile</h3>
+      <button class="modal-close" onclick="closeProfile()">×</button>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Full Name</label>
+      <input id="pName" class="modal-input" type="text" readonly />
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Email</label>
+      <input id="pEmail" class="modal-input" type="email" readonly />
+    </div>
+    <hr class="modal-divider" />
+    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:16px;">🔒 Change Password</div>
+    <div class="modal-field">
+      <label class="modal-label">New Password</label>
+      <input id="pNew" class="modal-input" type="password" placeholder="Enter new password" />
+      <div class="auth-err" id="pNewErr" style="color:#ef4444;font-size:12px;margin-top:5px;"></div>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Confirm Password</label>
+      <input id="pConf" class="modal-input" type="password" placeholder="Confirm new password" />
+      <div class="auth-err" id="pConfErr" style="color:#ef4444;font-size:12px;margin-top:5px;"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="modal-btn modal-btn-ghost" onclick="closeProfile()">Cancel</button>
+      <button class="modal-btn modal-btn-primary" onclick="doChangePass()">💾 Update Password</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   DATA — 2026-27 NCERT SYLLABUS
+══════════════════════════════════════════════ */
+const SUBJECTS = [
+  { id:'ganita',              name:'Ganita Manjari',                   sub:'Mathematics',        emoji:'🔢', col:'c1' },
+  { id:'exploration',         name:'Exploration',                      sub:'Science',             emoji:'🔬', col:'c2' },
+  { id:'kaveri',              name:'Kaveri',                           sub:'English',             emoji:'📖', col:'c3' },
+  { id:'understanding_society',name:'Understanding Society',            sub:'Social Science',      emoji:'🏛️', col:'c4' },
+  { id:'ganga',               name:'Ganga',                            sub:'Hindi',               emoji:'🎓', col:'c5' }
+];
+
+const CHAPTERS = {
+  ganita: [
+    'Ch 1: Orienting Yourself – The Use of Coordinates',
+    'Ch 2: Introduction to Linear Polynomials',
+    'Ch 3: The World of Numbers',
+    'Ch 4: Exploring Algebraic Identities',
+    'Ch 5: I\'m Up and Down, and Round and Round',
+    'Ch 6: Measuring Space – Perimeter and Area',
+    'Ch 7: Introduction to Probability',
+    'Ch 8: Exploring Sequences and Progressions (AP/GP)'
+  ],
+  exploration: [
+    'Ch 1: Exploration – Entering the World of Secondary Science',
+    'Ch 2: Cell – The Building Block of Life',
+    'Ch 3: Tissues in Action',
+    'Ch 4: Describing Motion Around Us',
+    'Ch 5: Exploring Mixtures and Their Separation',
+    'Ch 6: How Forces Affect Motion',
+    'Ch 7: Work, Energy, and Simple Machines',
+    'Ch 8: Journey Inside the Atom',
+    'Ch 9: Atomic Foundations of Matter',
+    'Ch 10: Sound Waves – Characteristics and Applications',
+    'Ch 11: Reproduction – How Life Continues',
+    'Ch 12: Patterns in Life – Diversity and Classification',
+    'Ch 13: Earth as a System – Energy, Matter, and Life'
+  ],
+  kaveri: [
+    'Prose Ch 1: How I Taught My Grandmother to Read',
+    'Prose Ch 2: The Pot Maker',
+    'Prose Ch 3: Winds of Change',
+    'Prose Ch 4: Vitamin-M',
+    'Prose Ch 5: The World of Limitless Possibilities',
+    'Prose Ch 6: Twin Melodies',
+    'Prose Ch 7: Carrier of Words',
+    'Prose Ch 8: Follow That Dream',
+    'Poetry Ch 1: Bharat Our Land',
+    'Poetry Ch 2: Gifts of Grace – Honouring Our Vocations',
+    'Poetry Ch 3: Canvas of Soil',
+    'Poetry Ch 4: I Cannot Remember My Mother',
+    'Poetry Ch 5: Nine Gold Medals',
+    'Poetry Ch 6: A Friend Found in Music',
+    'Poetry Ch 7: Words',
+    'Poetry Ch 8: Believe in Yourself'
+  ],
+  understanding_society: [
+    'Ch 1: Understanding Social Science (Introductory)',
+    'Ch 2: Shaping of the Earth\'s Surface (Geography)',
+    'Ch 3: Atmosphere and Climate (Geography)',
+    'Ch 4: Early Humans and Beginning of Civilisation (History)',
+    'Ch 5: State and Society up to 1000 CE (History)',
+    'Ch 6: Understanding Democracy (Political Science)',
+    'Ch 7: Elections (Political Science)',
+    'Ch 8: Building Blocks in Economics – The Problem of Choice',
+    'Ch 9: The Price Puzzle – What Drives the Market (Economics)'
+  ],
+  ganga: [
+    'गद्य Ch 1: दो बैलों की कथा — प्रेमचंद',
+    'गद्य Ch 2: क्या लिखूँ? — पदुमलाल पुन्नालाल बख्शी',
+    'गद्य Ch 3: संवादहीन — शेखर जोशी',
+    'गद्य Ch 4: ऐसी भी बातें होती हैं (लता मंगेशकर साक्षात्कार) — यतींद्र मिश्र',
+    'गद्य Ch 5: आखिरी चट्टान तक — मोहन राकेश',
+    'गद्य Ch 6: रीढ़ की हड्डी — जगदीशचंद्र माथुर',
+    'गद्य Ch 7: मैं और मेरा देश — कन्हैयालाल मिश्र प्रभाकर',
+    'काव्य Ch 1: पद — रैदास',
+    'काव्य Ch 2: राम-लक्ष्मण-परशुराम संवाद — तुलसीदास',
+    'काव्य Ch 3: भारती, जय, विजयकरे! — सूर्यकांत त्रिपाठी निराला',
+    'काव्य Ch 4: झाँसी की रानी — सुभद्रा कुमारी चौहान',
+    'काव्य Ch 5: घर की याद — भवानीप्रसाद मिश्र'
+  ]
+};
+
+const EXAMS = ['PT1','PT2','HALF_YEARLY','FINAL'];
+
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+let cu = null;                 // current user object
+let users = load('et_users') || [];
+let assignExam = 'PT1';
+let viewExam   = 'PT1';
+let trackExam  = 'PT1';
+let barChart   = null;
+let dnutChart  = null;
+
+function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch{ return null; } }
+function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+
+/* ══════════════════════════════════════════════
+   BOOT
+══════════════════════════════════════════════ */
+window.onload = () => {
+  const stored = load('et_user');
+  if(stored){ cu = stored; bootApp(); }
+};
+
+function bootApp(){
+  document.getElementById('authWrap').style.display  = 'none';
+  document.getElementById('appShell').style.display  = 'flex';
+  document.getElementById('userName').textContent     = cu.name;
+  document.getElementById('userAvatar').textContent   = cu.name.charAt(0).toUpperCase();
+  renderAssign();
+  renderTrack();
+  renderOverview();
+}
+
+/* ══════════════════════════════════════════════
+   AUTH helpers
+══════════════════════════════════════════════ */
+function show(id){
+  ['formLogin','formRegister','formForgot'].forEach(f => {
+    document.getElementById(f).style.display = f===id ? 'block' : 'none';
+  });
+  clearAuthErrs();
+}
+
+function clearAuthErrs(){
+  ['lEmailErr','lPassErr','rNameErr','rEmailErr','rPassErr','rConfErr','fEmailErr'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.textContent='';
+  });
+  document.querySelectorAll('.auth-input').forEach(i=>i.classList.remove('error'));
+}
+
+function authErr(id, msg){
+  document.getElementById(id).textContent = msg;
+  // also highlight the sibling input
+  const el = document.getElementById(id);
+  if(el.previousElementSibling) el.previousElementSibling.classList.add('error');
+}
+
+function newUserData(){
+  const u = { id:Date.now(), name:'', email:'', password:'', assignments:{}, progress:{} };
+  EXAMS.forEach(ex => {
+    u.assignments[ex] = {};
+    u.progress[ex]    = {};
+    SUBJECTS.forEach(s => {
+      u.assignments[ex][s.id] = [];
+      u.progress[ex][s.id]    = {};
+    });
+  });
+  return u;
+}
+
+function doLogin(){
+  const email = document.getElementById('lEmail').value.trim();
+  const pass  = document.getElementById('lPass').value;
+  clearAuthErrs();
+  if(!email){ authErr('lEmailErr','Email is required'); return; }
+  if(!pass) { authErr('lPassErr','Password is required'); return; }
+  const user = users.find(u=>u.email===email && u.password===pass);
+  if(!user){ authErr('lPassErr','Incorrect email or password'); return; }
+  cu = user;
+  save('et_user', cu);
+  toast('Welcome back, ' + cu.name + '! 👋', 'success');
+  bootApp();
+}
+
+function doRegister(){
+  const name  = document.getElementById('rName').value.trim();
+  const email = document.getElementById('rEmail').value.trim();
+  const pass  = document.getElementById('rPass').value;
+  const conf  = document.getElementById('rConf').value;
+  clearAuthErrs();
+  let ok = true;
+  if(!name) { authErr('rNameErr','Name is required'); ok=false; }
+  if(!email){ authErr('rEmailErr','Email is required'); ok=false; }
+  if(!pass) { authErr('rPassErr','Password is required'); ok=false; }
+  if(!conf) { authErr('rConfErr','Please confirm password'); ok=false; }
+  if(!ok) return;
+  if(pass !== conf){ authErr('rConfErr','Passwords do not match'); return; }
+  if(users.some(u=>u.email===email)){ authErr('rEmailErr','Email already registered'); return; }
+
+  const nu = newUserData();
+  nu.name = name; nu.email = email; nu.password = pass;
+  users.push(nu);
+  save('et_users', users);
+  toast('Account created! Please sign in. 🎉', 'success');
+  show('formLogin');
+}
+
+function doForgot(){
+  const email = document.getElementById('fEmail').value.trim();
+  clearAuthErrs();
+  if(!email){ authErr('fEmailErr','Email is required'); return; }
+  const user = users.find(u=>u.email===email);
+  if(!user){ authErr('fEmailErr','No account found with this email'); return; }
+  // In a real app this would send an email
+  setTimeout(()=>{
+    alert(`Your password is: ${user.password}\n\n(In a real app this would be sent to your email securely.)`);
+  }, 300);
+  toast('Password sent to ' + email, 'success');
+  show('formLogin');
+}
+
+function doLogout(){
+  localStorage.removeItem('et_user');
+  cu = null;
+  document.getElementById('authWrap').style.display  = 'flex';
+  document.getElementById('appShell').style.display  = 'none';
+  show('formLogin');
+  toast('Signed out successfully', 'info');
+}
+
+/* ══════════════════════════════════════════════
+   TAB NAVIGATION
+══════════════════════════════════════════════ */
+function gotoTab(tabId, btn){
+  ['tabAssign','tabOverview','tabTrack'].forEach(id=>{
+    document.getElementById(id).style.display = id===tabId ? 'block' : 'none';
+  });
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(tabId==='tabOverview') renderOverview();
+}
+
+/* ══════════════════════════════════════════════
+   ASSIGN TAB
+══════════════════════════════════════════════ */
+function selAssignExam(ex, el){
+  assignExam = ex;
+  el.closest('.exam-pills').querySelectorAll('.exam-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderAssign();
+}
+
+function renderAssign(){
+  const grid = document.getElementById('assignGrid');
+  grid.innerHTML = '';
+  SUBJECTS.forEach(s => {
+    const assigned = cu.assignments[assignExam][s.id];
+    const card = document.createElement('div');
+    card.className = 'subject-card';
+
+    const rows = CHAPTERS[s.id].map((ch, i) => {
+      const checked = assigned.includes(ch) ? 'checked' : '';
+      return `<div class="chapter-row">
+        <input class="ch-check" type="checkbox" id="a_${s.id}_${i}" ${checked}
+          onchange="toggleAssign('${s.id}','${i}')">
+        <label class="ch-name" for="a_${s.id}_${i}">${ch}</label>
+      </div>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="subject-card-head">
+        <div class="subj-icon ${s.col}">${s.emoji}</div>
+        <div>
+          <h3>${s.name}</h3>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${s.sub}</div>
+        </div>
+        <div class="chapter-count">${assigned.length}/${CHAPTERS[s.id].length}</div>
+      </div>
+      <div class="chapter-list">${rows}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function toggleAssign(sid, idx){
+  const ch = CHAPTERS[sid][idx];
+  const list = cu.assignments[assignExam][sid];
+  if(list.includes(ch)) cu.assignments[assignExam][sid] = list.filter(c=>c!==ch);
+  else cu.assignments[assignExam][sid].push(ch);
+  // update badge count live
+  const badge = document.querySelector(`#assignGrid .subject-card:nth-child(${SUBJECTS.findIndex(s=>s.id===sid)+1}) .chapter-count`);
+  if(badge) badge.textContent = `${cu.assignments[assignExam][sid].length}/${CHAPTERS[sid].length}`;
+}
+
+function saveAssignments(){
+  syncUser();
+  renderTrack();
+  renderOverview();
+  toast('✅ Assignments saved!', 'success');
+}
+
+/* ══════════════════════════════════════════════
+   TRACK TAB
+══════════════════════════════════════════════ */
+function selTrackExam(ex, el){
+  trackExam = ex;
+  el.closest('.exam-pills').querySelectorAll('.exam-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderTrack();
+}
+
+function renderTrack(){
+  const grid = document.getElementById('trackGrid');
+  grid.innerHTML = '';
+  SUBJECTS.forEach(s => {
+    const assigned = cu.assignments[trackExam][s.id];
+    const card = document.createElement('div');
+    card.className = 'subject-card';
+
+    let rows = '';
+    if(assigned.length === 0){
+      rows = `<div class="empty-box">
+        <div class="empty-icon">📭</div>
+        <strong>No chapters assigned</strong>
+        Go to <em>Assign Chapters</em> tab and select chapters for this exam.
+      </div>`;
+    } else {
+      rows = assigned.map(ch => {
+        const st = cu.progress[trackExam][s.id][ch] || 'not_done';
+        return `<div class="chapter-row">
+          <span class="ch-name">${ch}</span>
+          <select class="status-sel s-${st}" onchange="setProgress('${s.id}','${encodeURIComponent(ch)}',this)">
+            <option value="not_done"  ${st==='not_done'  ?'selected':''}>❌ Not Done</option>
+            <option value="partial"   ${st==='partial'   ?'selected':''}>⚠️ Partially Done</option>
+            <option value="completed" ${st==='completed' ?'selected':''}>✅ Completed</option>
+          </select>
+        </div>`;
+      }).join('');
+    }
+
+    card.innerHTML = `
+      <div class="subject-card-head">
+        <div class="subj-icon ${s.col}">${s.emoji}</div>
+        <div>
+          <h3>${s.name}</h3>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${s.sub}</div>
+        </div>
+        <div class="chapter-count">${assigned.length} chapters</div>
+      </div>
+      <div class="chapter-list">${rows}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function setProgress(sid, chEnc, sel){
+  const ch = decodeURIComponent(chEnc);
+  cu.progress[trackExam][sid][ch] = sel.value;
+  sel.className = `status-sel s-${sel.value}`;
+  syncUser();
+  renderOverview();
+}
+
+/* ══════════════════════════════════════════════
+   OVERVIEW TAB
+══════════════════════════════════════════════ */
+function selViewExam(ex, el){
+  viewExam = ex;
+  el.closest('.exam-pills').querySelectorAll('.exam-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderOverview();
+}
+
+function calcStats(){
+  let tot=0, comp=0, part=0;
+  const bySubj = {};
+  SUBJECTS.forEach(s => {
+    const assigned = cu.assignments[viewExam][s.id];
+    let c=0, p=0;
+    assigned.forEach(ch => {
+      const st = cu.progress[viewExam][s.id][ch] || 'not_done';
+      if(st==='completed') c++;
+      else if(st==='partial') p++;
+    });
+    tot  += assigned.length;
+    comp += c; part += p;
+    bySubj[s.id] = { total: assigned.length, comp: c, part: p };
+  });
+  return { tot, comp, part, bySubj };
+}
+
+function renderOverview(){
+  const { tot, comp, part, bySubj } = calcStats();
+  const rate = tot > 0 ? Math.round(((comp + part*0.5)/tot)*100) : 0;
+
+  document.getElementById('sTot').textContent  = tot;
+  document.getElementById('sComp').textContent = comp;
+  document.getElementById('sPart').textContent = part;
+  document.getElementById('sRate').textContent = rate + '%';
+
+  renderBar(bySubj);
+  renderDoughnut(comp, part, tot - comp - part);
+  renderProgGrid(bySubj);
+}
+
+function renderBar(bySubj){
+  const ctx = document.getElementById('mainChart');
+  if(barChart) barChart.destroy();
+  barChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: SUBJECTS.map(s => s.name),
+      datasets: [
+        { label:'✅ Completed',     data: SUBJECTS.map(s=>bySubj[s.id].comp),  backgroundColor:'#22c55e', borderRadius:6, borderSkipped:false },
+        { label:'⚠️ Partially Done',data: SUBJECTS.map(s=>bySubj[s.id].part),  backgroundColor:'#f59e0b', borderRadius:6, borderSkipped:false },
+        { label:'❌ Not Done',      data: SUBJECTS.map(s=>bySubj[s.id].total-bySubj[s.id].comp-bySubj[s.id].part), backgroundColor:'#e2e8f0', borderRadius:6, borderSkipped:false }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{ position:'bottom', labels:{ font:{family:'Inter',size:12}, padding:20 } },
+        title:{ display:true, text:`${viewExam.replace('_',' ')} — Chapter Status`, font:{family:'Inter',size:14,weight:'700'}, padding:{bottom:20} }
+      },
+      scales:{
+        x:{ stacked:true, grid:{display:false}, ticks:{font:{family:'Inter',size:12}} },
+        y:{ stacked:true, beginAtZero:true, grid:{color:'#f1f5f9'}, ticks:{font:{family:'Inter',size:12}} }
+      }
+    }
+  });
+}
+
+function renderDoughnut(comp, part, nd){
+  const ctx = document.getElementById('doughnutChart');
+  if(dnutChart) dnutChart.destroy();
+  dnutChart = new Chart(ctx, {
+    type:'doughnut',
+    data:{
+      labels:['✅ Completed','⚠️ Partially Done','❌ Not Done'],
+      datasets:[{
+        data:[comp, part, Math.max(nd,0)],
+        backgroundColor:['#22c55e','#f59e0b','#e2e8f0'],
+        borderWidth:0,
+        hoverOffset:8
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      cutout:'70%',
+      plugins:{
+        legend:{ position:'bottom', labels:{ font:{family:'Inter',size:12}, padding:18 } }
+      }
+    }
+  });
+}
+
+function renderProgGrid(bySubj){
+  const grid = document.getElementById('progGrid');
+  grid.innerHTML = '';
+  SUBJECTS.forEach(s => {
+    const p   = bySubj[s.id];
+    const tot = p.total;
+    const cp  = tot > 0 ? (p.comp/tot*100).toFixed(0) : 0;
+    const pp  = tot > 0 ? (p.part/tot*100).toFixed(0) : 0;
+    const nd  = tot - p.comp - p.part;
+    const card = document.createElement('div');
+    card.className = 'prog-card';
+    card.innerHTML = `
+      <div class="prog-card-header">
+        <div class="prog-subject-icon ${s.col}">${s.emoji}</div>
+        <div>
+          <div class="prog-card" style="border:none;padding:0;box-shadow:none;">
+            <h4 style="font-size:14px;font-weight:700;color:var(--text);">${s.name}</h4>
+            <div style="font-size:11px;color:var(--muted);">${s.sub} · ${tot} chapters assigned</div>
+          </div>
+        </div>
+      </div>
+      <div class="tribar">
+        <div class="tribar-green"  style="width:${cp}%"></div>
+        <div class="tribar-amber"  style="width:${pp}%"></div>
+      </div>
+      <div class="prog-labels">
+        <span class="prog-label" style="color:#22c55e;">✅ ${p.comp} Done</span>
+        <span class="prog-label" style="color:#f59e0b;">⚠️ ${p.part} Partial</span>
+        <span class="prog-label" style="color:#94a3b8;">❌ ${nd} Not Done</span>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+/* ══════════════════════════════════════════════
+   PROFILE MODAL
+══════════════════════════════════════════════ */
+function openProfile(){
+  document.getElementById('pName').value  = cu.name;
+  document.getElementById('pEmail').value = cu.email;
+  document.getElementById('pNew').value   = '';
+  document.getElementById('pConf').value  = '';
+  document.getElementById('pNewErr').textContent  = '';
+  document.getElementById('pConfErr').textContent = '';
+  document.getElementById('profileOverlay').classList.add('show');
+}
+function closeProfile(){ document.getElementById('profileOverlay').classList.remove('show'); }
+
+function doChangePass(){
+  const np = document.getElementById('pNew').value;
+  const cp = document.getElementById('pConf').value;
+  document.getElementById('pNewErr').textContent  = '';
+  document.getElementById('pConfErr').textContent = '';
+  if(!np){ document.getElementById('pNewErr').textContent  = 'Enter a new password'; return; }
+  if(!cp){ document.getElementById('pConfErr').textContent = 'Confirm your password'; return; }
+  if(np !== cp){ document.getElementById('pConfErr').textContent = 'Passwords do not match'; return; }
+  cu.password = np;
+  syncUser();
+  closeProfile();
+  toast('🔒 Password updated successfully!', 'success');
+}
+
+window.onclick = e => {
+  if(e.target === document.getElementById('profileOverlay')) closeProfile();
+};
+
+/* ══════════════════════════════════════════════
+   STORAGE HELPERS
+══════════════════════════════════════════════ */
+function syncUser(){
+  save('et_user', cu);
+  const i = users.findIndex(u=>u.id===cu.id);
+  if(i !== -1){ users[i] = cu; save('et_users', users); }
+}
+
+/* ══════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════ */
+function toast(msg, type='info'){
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = { success:'✅', error:'❌', info:'ℹ️' };
+  t.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .4s'; setTimeout(()=>t.remove(),400); }, 3000);
+}
+</script>
+</body>
+</html>
